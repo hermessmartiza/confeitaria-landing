@@ -367,10 +367,13 @@ const EMPTY_CARD = {
 
 /** Registra/atualiza o lead. Silencioso de propósito: se falhar, o funil segue. */
 export function registrarLead(payload) {
+  // O formulário também guarda senha e dados de cartão em memória. Eles nunca
+  // devem ir para a rota de telemetria do lead.
+  const { email, name, phone, storeName, slug, step, marketingConsent, event, detail } = payload
   return fetch(`${API}/signup/lead`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ email, name, phone, storeName, slug, step, marketingConsent, event, detail }),
   }).catch(() => {})
 }
 

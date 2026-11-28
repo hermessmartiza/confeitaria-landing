@@ -157,7 +157,7 @@ export default function SignupPage() {
       // Lead gravado assim que temos email: quem desiste no meio vira contato
       // em vez de sumir sem deixar rastro.
       if (pergunta.id === 'email') {
-        registrarLead({ email: valorAtual().trim(), step: 'conta' })
+        registrarLead({ email: valorAtual().trim(), step: 'conta', event: 'account_saved' })
         trackFunnel('signup_step_conta')
       }
     }
@@ -166,7 +166,7 @@ export default function SignupPage() {
       if (slugStatus === 'checking') return errar('Só um instante, estamos conferindo se esse endereço está livre.')
       if (slugStatus === 'taken') return errar('Esse endereço já é de outra confeitaria. Tente uma variação.')
       if (slugStatus && slugStatus !== 'available') return errar(String(slugStatus))
-      registrarLead({ ...respostas, slug, step: 'loja' })
+      registrarLead({ ...respostas, slug, step: 'loja', event: 'store_saved' })
       trackFunnel('signup_step_loja')
     }
     setSaindo(true)
@@ -327,6 +327,10 @@ function EtapaPagamento({ dados, onVoltar }) {
       .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    registrarLead({ ...dados, step: 'pagamento', event: 'payment_viewed', detail: 'PIX' })
+  }, [dados.email, dados.slug])
+
   const precisaCartao = metodoImplantacao === 'CARD' || metodoMensalidade === 'CARD'
 
   const setupCartao = cupomInfo ? cupomInfo.setupFeeComCupom : plano?.setupFee
@@ -359,6 +363,7 @@ function EtapaPagamento({ dados, onVoltar }) {
       if (Object.keys(faltando).length) {
         setErrosCartao(faltando)
         setErro('Faltam alguns dados do cartão logo abaixo.')
+        registrarLead({ ...dados, event: 'payment_blocked', detail: 'CARD_FIELDS' })
         return
       }
     }
@@ -377,6 +382,7 @@ function EtapaPagamento({ dados, onVoltar }) {
           if (metodoImplantacao === 'CARD') payload.paymentToken = await getPaymentToken(cardData, { reuse: false })
         } catch (e) {
           setErro(e.message || 'Não conseguimos validar seu cartão. Confira os dados e tente de novo.')
+          registrarLead({ ...dados, event: 'payment_blocked', detail: 'CARD_TOKEN' })
           return
         }
         payload.cpf = card.cpf
@@ -386,12 +392,13 @@ function EtapaPagamento({ dados, onVoltar }) {
           neighborhood: card.neighborhood, city: card.city, state: card.state,
         }
       }
-      registrarLead({ ...dados, step: 'pagamento' })
+      registrarLead({ ...dados, step: 'pagamento', event: 'payment_submitted', detail: metodoImplantacao })
       const res = await fetch(`${API}/signup`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
       })
       const body = await res.json()
       if (!res.ok) {
+        registrarLead({ ...dados, event: 'signup_rejected', detail: `HTTP_${res.status}` })
         // O 409 de email só chega aqui se a checagem da pergunta 1 falhou (rede)
         // ou se a conta foi criada nesse meio-tempo. Em vez de travar na última
         // etapa, devolve a pessoa pro campo que precisa mudar.
@@ -404,10 +411,13 @@ function EtapaPagamento({ dados, onVoltar }) {
       }
       trackFunnel('signup_started', body.slug)
       setResultado(body)
+    } catch {
+      setErro('Não foi possível conectar ao servidor. Confira a internet e tente novamente.')
+      registrarLead({ ...dados, event: 'signup_network_error' })
     } finally { setEnviando(false) }
   }
 
-  if (resultado) return <EtapaConfirmacao resultado={resultado} metodo={metodoImplantacao} />
+  if (resultado) return <EtapaConfirmacao resultado={resultado} metodo={metodoImplantacao} email={dados.email} />
 
   return (
     <div className="cad-tela">
@@ -451,12 +461,12 @@ function EtapaPagamento({ dados, onVoltar }) {
           <div className="cad-bloco">
             <label className="cad-rotulo">A implantação (uma vez só)</label>
             <div className="cad-opcoes">
-              <button type="button" className={`cad-opcao${metodoImplantacao === 'PIX' ? ' ativa' : ''}`} onClick={() => setMetodoImplantacao('PIX')}>
+              <button type="button" className={`cad-opcao${metodoImplantacao === 'PIX' ? ' ativa' : ''}`} onClick={() => { setMetodoImplantacao('PIX'); registrarLead({ ...dados, event: 'payment_method_selected', detail: 'PIX' }) }}>
                 <strong>⚡ PIX</strong>
                 <span>{plano ? moeda(setupPix) : '—'}</span>
                 {plano?.pixDiscountPercent > 0 && <em>{plano.pixDiscountPercent}% off</em>}
               </button>
-              <button type="button" className={`cad-opcao${metodoImplantacao === 'CARD' ? ' ativa' : ''}`} onClick={() => setMetodoImplantacao('CARD')}>
+              <button type="button" className={`cad-opcao${metodoImplantacao === 'CARD' ? ' ativa' : ''}`} onClick={() => { setMetodoImplantacao('CARD'); registrarLead({ ...dados, event: 'payment_method_selected', detail: 'CARD' }) }}>
                 <strong>💳 Cartão</strong>
                 <span>{plano ? moeda(setupCartao) : '—'}</span>
               </button>
@@ -504,7 +514,7 @@ function EtapaPagamento({ dados, onVoltar }) {
 }
 
 /** QR do PIX ou confirmação do cartão, com polling até a loja subir. */
-function EtapaConfirmacao({ resultado, metodo }) {
+function EtapaConfirmacao({ resultado, metodo, email }) {
   const [status, setStatus] = useState(metodo === 'CARD' ? 'ACTIVE' : 'PENDING_PAYMENT')
 
   useEffect(() => {
@@ -569,7 +579,10 @@ function EtapaConfirmacao({ resultado, metodo }) {
           )}
           {resultado.payment?.pixCopyPaste && (
             <button type="button" className="cad-copiar"
-              onClick={() => navigator.clipboard?.writeText(resultado.payment.pixCopyPaste)}>
+              onClick={() => {
+                navigator.clipboard?.writeText(resultado.payment.pixCopyPaste)
+                  .then(() => registrarLead({ email, event: 'pix_code_copied', detail: 'PIX' }))
+              }}>
               copiar código PIX
             </button>
           )}
