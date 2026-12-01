@@ -135,5 +135,8 @@ export default defineConfig({
     // (confeitto.app) quando a landing serve a raiz e a loja serve /{slug}.
     // Prefixo próprio evita que uma pisque no chunk da outra.
     assetsDir: 'landing-assets',
+    rollupOptions: {
+      input: { main: 'index.html', apresentacao: 'apresentacao.html' },
+    },
   },
 })
