@@ -57,7 +57,7 @@ function useReveal() {
 function useConfiguredWhatsapp() {
   const [number, setNumber] = useState(null)
   useEffect(() => {
-    fetch(`${API}/platform/whatsapp/public-number`)
+    fetch("/api/platform/whatsapp/public-number")
       .then(r => r.ok ? r.json() : null)
       .then(data => setNumber(data?.number || null))
       .catch(() => {})
