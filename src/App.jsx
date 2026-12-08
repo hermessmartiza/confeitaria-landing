@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { trackFunnel } from './SignupFlow'
 import SignupPage from './SignupPage'
+import Festival from './Festival'
 import './cadastro.css'
 import {
   HERO,
@@ -76,6 +77,7 @@ function Header({ onSignup }) {
           <a href="#calculadora">Calculadora grátis</a>
           <a href="#comparativo">Por que mudar</a>
           <a href="#recursos">Recursos</a>
+          <a href="#festival">Festival de fatias</a>
           <a href="#oferta">Preço</a>
         </nav>
         <button type="button" className="header-cta" onClick={onSignup}>
@@ -135,7 +137,7 @@ function Hero({ onSignup }) {
             <span>O valor da sua venda</span>
             <strong>continua sendo seu.</strong>
           </div>
-          <p>R$ 0,00 de taxa do Confeitto por pedido, em todos os canais.</p>
+          <p>Sem taxa do Confeitto por pedido. Tarifas de pagamento e frete podem se aplicar.</p>
           <div className="money-seal"><span aria-hidden="true">✓</span> Sem surpresa no fechamento</div>
         </aside>
       </div>
@@ -506,7 +508,7 @@ function Pricing({ onSignup, plan, loadError }) {
                 <strong>0%</strong>
                 <span>do valor da sua venda fica com o Confeitto</span>
               </div>
-              <p className="price-delivery-fee"><strong>Sem letra miúda:</strong> o Confeitto não cobra taxa por pedido. Continuam existindo apenas as tarifas do meio de pagamento e do frete que a loja escolher.</p>
+              <p className="price-delivery-fee"><strong>Sem letra miúda:</strong> o Confeitto não cobra taxa por pedido. Além da implantação e da mensalidade acima, podem existir tarifas do meio de pagamento e do frete escolhido.</p>
             </div>
             <ul className="pricing-list">
               {PRICING_INCLUDES.map((item) => <li key={item}>{item}</li>)}
@@ -769,6 +771,7 @@ export default function App() {
         <Comparison />
         <Stats />
         <Features />
+        <Festival whatsappNumber={whatsappNumber} />
         <ProductionCalculator onSignup={openSignup} />
         <HowItWorks />
         <Pricing onSignup={openSignup} plan={plan} loadError={loadError} />

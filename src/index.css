@@ -2275,3 +2275,40 @@ footer a {
 @media (prefers-reduced-motion: reduce) {
   .signup-step-dot { transition: none; }
 }
+
+/* Festival de fatias — aquisição na landing pública. */
+.festival-section { background: #fff5ee; scroll-margin-top: 6rem; }
+.festival-steps {
+  counter-reset: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.festival-steps li {
+  min-width: 0;
+  padding: 1.35rem;
+  border: 1px solid #efd8d2;
+  border-radius: 1.15rem;
+  background: #fff;
+  color: #4b2633;
+}
+.festival-step-number {
+  display: inline-block;
+  margin-bottom: .45rem;
+  color: #7b3550;
+  font-size: .86rem;
+  font-weight: 800;
+}
+.festival-steps h3 { margin: 0 0 .45rem; font-size: 1.2rem; color: #381b27; }
+.festival-steps p { margin: 0; line-height: 1.5; }
+.festival-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.3rem; }
+.festival-actions .btn { white-space: normal; text-align: center; }
+.festival-plan-link { color: #7b2850; font-weight: 700; text-decoration: underline; text-underline-offset: .22rem; }
+.festival-costs { margin: .9rem 0 0; color: #624350; font-size: .91rem; }
+@media (max-width: 700px) {
+  .festival-steps { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .festival-steps li { padding: 1rem; }
+}

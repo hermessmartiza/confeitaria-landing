@@ -42,10 +42,10 @@ export const COMPARISON = {
     badge: '0% de comissão',
     items: [
       'R$ 0,00 de comissão sobre o valor das vendas',
-      'R$ 0,00 de taxa do Confeitto por pedido, em todos os canais',
+      'R$ 0,00 de taxa do Confeitto por pedido no canal próprio',
       'Seu domínio, sua identidade e relacionamento direto com o cliente',
     ],
-    footer: 'Você vende mais. O dinheiro do pedido continua com você.',
+    footer: 'Implantação e mensalidade são cobradas à parte. Tarifas de pagamento e frete podem se aplicar.',
   },
 }
 

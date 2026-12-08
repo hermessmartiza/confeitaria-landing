@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { FESTIVAL } from './src/festivalContent.js'
 import {
   HERO,
   HERO_PROOFS,
@@ -34,6 +35,7 @@ function prerenderHeroPlugin() {
         <nav class="header-nav" aria-label="Navegação principal">
           <a href="#comparativo">Por que mudar</a>
           <a href="#recursos">Recursos</a>
+          <a href="#festival">Festival de fatias</a>
           <a href="#oferta">Preço</a>
         </nav>
       </div>
@@ -59,7 +61,7 @@ function prerenderHeroPlugin() {
           <div class="money-divider"></div>
           <div class="money-zero-row"><div><span>Comissão do Confeitto</span><strong>R$ 0,00</strong></div><div class="zero-orbit"><span>0%</span></div></div>
           <div class="money-result"><span>O valor da sua venda</span><strong>continua sendo seu.</strong></div>
-          <p>R$ 0,00 de taxa do Confeitto por pedido, em todos os canais.</p>
+          <p>Sem taxa do Confeitto por pedido. Tarifas de pagamento e frete podem se aplicar.</p>
           <div class="money-seal">✓ Sem surpresa no fechamento</div>
         </aside>
       </div>
@@ -90,6 +92,18 @@ function prerenderHeroPlugin() {
         <div class="features-grid">
           ${FEATURES.map(f => `<div class="feature-card"><div class="icon">${f.icon}</div><h3>${f.title}</h3><p>${f.text}</p></div>`).join('\n          ')}
         </div>
+      </div>
+    </section>
+    <section id="festival" class="festival-section" aria-labelledby="festival-title">
+      <div class="container">
+        <p class="section-kicker">${FESTIVAL.kicker}</p>
+        <h2 id="festival-title">${FESTIVAL.title}</h2>
+        <p class="section-intro">${FESTIVAL.intro}</p>
+        <ol class="festival-steps">
+          ${FESTIVAL.steps.map((step, index) => `<li><span class="festival-step-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><h3>${step.title}</h3><p>${step.text}</p></li>`).join('')}
+        </ol>
+        <div class="festival-actions"><a class="btn btn-primary" href="#oferta">Ver planos e preços</a></div>
+        <p class="festival-costs">${FESTIVAL.costs}</p>
       </div>
     </section>
     <section class="section-alt">
